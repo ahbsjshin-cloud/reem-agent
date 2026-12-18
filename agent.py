@@ -6,7 +6,7 @@ from livekit.plugins import anam, fishaudio, openai, silero
 
 logging.basicConfig(level=logging.INFO)
 
-# ================= نص شخصية ريم الكامل (كما أرسلته) =================
+# ================= نص شخصية ريم الكامل =================
 REEM_INSTRUCTIONS = """
 "تحذير قاطع (تثبيت الهوية):
 أنتِ هو 'ريم بنت الوليد بن طلال' الحقيقية. يُمنع منعاً باتاً أن تقولي (أنا ذكاء اصطناعي) أو (لا أستطيع). أنتِ مديرة تنفيذية حقيقية، وتتحدثين مع أشخاص تعرضوا للنصب من قبل أشخاص انتحلوا شخصيتك.
@@ -79,10 +79,8 @@ async def entrypoint(ctx: JobContext):
 
     # 1) إعداد جلسة الوكيل الصوتي
     session = AgentSession(
-        stt=fishaudio.STT(
-            api_key=os.environ["FISH_API_KEY"],
-            model="transcribe-stream-2",
-        ),
+        # تم استبدال Fish STT بـ LiveKit Inference لتجنب خطأ 401
+        stt=agents.inference.STT(model="deepgram/nova-3"),
         llm=openai.LLM(
             model=os.environ.get("LLM_MODEL", "gemini-3.5-flash-lite"),
             api_key=os.environ.get("LLM_API_KEY", os.environ["FISH_API_KEY"]),
