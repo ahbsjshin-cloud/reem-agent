@@ -79,11 +79,8 @@ async def entrypoint(ctx: JobContext):
 
     # 1) إعداد جلسة الوكيل الصوتي
     session = AgentSession(
-        # STT عبر LiveKit Inference لتجنب مشكلة 401 مع Fish STT
         stt=agents.inference.STT(model="deepgram/nova-3"),
-        # LLM عبر LiveKit Inference لتجنب الحاجة إلى مفتاح OpenAI/Google منفصل
         llm=agents.inference.LLM(model="google/gemini-3.5-flash-lite"),
-        # TTS عبر Fish Audio بصوت ريم ونموذج drama-3
         tts=fishaudio.TTS(
             api_key=os.environ["FISH_API_KEY"],
             voice_id=os.environ.get("FISH_VOICE_ID", ""),
@@ -92,18 +89,18 @@ async def entrypoint(ctx: JobContext):
         vad=silero.VAD.load(),
     )
 
-    # 2) إعداد الصورة الرمزية (Anam)
-    avatar = anam.AvatarSession(
-        api_key=os.environ["ANAM_API_KEY"],
-        persona_config=anam.PersonaConfig(
-            name="Reem",
-            avatarId=os.environ["ANAM_AVATAR_ID"],
-            avatarModel="cara-4.1-express",
-        ),
-    )
+    # 2) تم تعطيل Anam مؤقتاً لاختبار الصوت فقط
+    # avatar = anam.AvatarSession(
+    #     api_key=os.environ["ANAM_API_KEY"],
+    #     persona_config=anam.PersonaConfig(
+    #         name="Reem",
+    #         avatarId=os.environ["ANAM_AVATAR_ID"],
+    #         avatarModel="cara-4.1-express",
+    #     ),
+    # )
+    # await avatar.start(session, room=ctx.room)
 
-    # 3) تشغيل الصورة أولاً ثم الجلسة
-    await avatar.start(session, room=ctx.room)
+    # 3) بدء الجلسة الصوتية مباشرة
     await session.start(
         room=ctx.room,
         agent=Agent(instructions=REEM_INSTRUCTIONS),
