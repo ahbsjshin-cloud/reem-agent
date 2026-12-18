@@ -81,11 +81,8 @@ async def entrypoint(ctx: JobContext):
     session = AgentSession(
         stt=agents.inference.STT(model="deepgram/nova-3"),
         llm=agents.inference.LLM(model="google/gemini-3.5-flash-lite"),
-        tts=fishaudio.TTS(
-            api_key=os.environ["FISH_API_KEY"],
-            voice_id=os.environ.get("FISH_VOICE_ID", ""),
-            model="s3-pro-free",
-        ),
+        # استخدام LiveKit Inference TTS لتجاوز مشكلة Fish Audio 401
+        tts=agents.inference.TTS(model="cartesia/sonic-3"),
         vad=silero.VAD.load(),
     )
 
