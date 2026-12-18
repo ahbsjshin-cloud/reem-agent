@@ -90,7 +90,7 @@ async def entrypoint(ctx: JobContext):
         tts=fishaudio.TTS(
             api_key=os.environ["FISH_API_KEY"],
             voice_id=os.environ.get("FISH_VOICE_ID", ""),
-            model="s3-pro",
+            model="drama-3",
         ),
         vad=silero.VAD.load(),
     )
