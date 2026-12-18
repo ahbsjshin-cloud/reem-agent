@@ -2,7 +2,7 @@ import os
 import logging
 from livekit import agents
 from livekit.agents import Agent, AgentSession, JobContext, WorkerOptions, cli
-from livekit.plugins import anam, fishaudio, openai, silero
+from livekit.plugins import anam, fishaudio, silero
 
 logging.basicConfig(level=logging.INFO)
 
@@ -79,12 +79,11 @@ async def entrypoint(ctx: JobContext):
 
     # 1) إعداد جلسة الوكيل الصوتي
     session = AgentSession(
-        # تم استبدال Fish STT بـ LiveKit Inference لتجنب خطأ 401
+        # STT عبر LiveKit Inference لتجنب مشكلة 401 مع Fish STT
         stt=agents.inference.STT(model="deepgram/nova-3"),
-        llm=openai.LLM(
-            model=os.environ.get("LLM_MODEL", "gemini-3.5-flash-lite"),
-            api_key=os.environ.get("LLM_API_KEY", os.environ["FISH_API_KEY"]),
-        ),
+        # LLM عبر LiveKit Inference لتجنب الحاجة إلى مفتاح OpenAI/Google منفصل
+        llm=agents.inference.LLM(model="google/gemini-3.5-flash-lite"),
+        # TTS عبر Fish Audio بصوت ريم ونموذج drama-3
         tts=fishaudio.TTS(
             api_key=os.environ["FISH_API_KEY"],
             voice_id=os.environ.get("FISH_VOICE_ID", ""),
